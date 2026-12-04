@@ -1,0 +1,85 @@
+int comparar(const void *a, const void *b){
+    // ponteiro para o primeiro e segundo elemento, 
+    //formato exigido pelo qsort;
+
+    //ponteiro genérico void passa para um ponteiro de int
+    // o "*" mais a esquerda serve pra acessar o valor do endereço
+    int x = *(const int *)a;
+    int y = *(const int *)b; 
+
+    //dois vetores pra guardar as concatenações, 22 pq cada numero pode ter 10 digitos
+    //mais o \0
+    char xy[22];
+    char yx[22];
+
+    //o sprintf escreve um texto dentro de uma variavel
+    //junta xy e depois yx
+    sprintf(xy, "%d%d", x, y);
+    sprintf(yx, "%d%d", y, x);
+
+    //compara pra ver qual string é maior
+    return strcmp(yx, xy);
+
+    //se return = -1, ent x deve vir antes de y
+    //se return = 0, tanto faz pq as strings são iguais
+    //se return = 1, ent y tem que vir antes de x
+}
+
+char* largestNumber(int* nums, int numsSize) {
+    
+    // O qsort percorre e organiza o vetor automaticamente.
+    // Ele utiliza a função Comparar para decidir a ordem dos elementos.
+    // A função Comparar recebe dois números por vez e compara suas concatenações.
+    // Se juntar o segundo número com o primeiro gerar um valor maior,
+    // ele deve ficar antes do primeiro na ordenação.
+    //o qsort não garante que fará exatamente nessa sequência.
+    qsort(nums, numsSize, sizeof(int), Comparar);
+
+    // Se o primeiro número for zero, todos são zero.
+    if (nums[0] == 0) {
+
+        //malloc com 2 pq precisamos de uma espaço pro '0' e outro pro '\0'
+        char *resultado = malloc(2);
+        //copia string pro espaço mallcado
+        strcpy(resultado, "0");
+        return resultado;
+    }
+
+    //contar a quantidade total de dígitos.
+    int tamanho = 0;
+
+    //percorrer vetor
+    for (int i = 0; i < numsSize; i++) {
+        //valor da posiçao i vai para uma temp
+        int numero = nums[i];
+
+        //quantos digitos existem em cada numero
+        do {
+            tamanho++;
+            numero /= 10;
+        } while (numero > 0);
+    }
+
+    //precisamos de uma posição extra pro '\0'
+    char *resultado = malloc(tamanho + 1);
+
+    //Inicializamos a string como vazia.
+    resultado[0] = '\0';
+
+    //montar a resposta
+    for (int i = 0; i < numsSize; i++) {
+        //percorrer vetor já ordenado
+        char numero[12];
+
+        //vetor de char temporário pra armazenar o numero atual convertido em string
+        sprintf(numero, "%d", nums[i]);
+
+        //concatena resultado com numero
+        strcat(resultado, numero);
+    }
+
+    return resultado;
+
+    // Complexidade de tempo: O(n log n), devido ao qsort.
+    // As demais operações percorrem o vetor em O(n).
+}
